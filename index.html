@@ -4,41 +4,62 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Matix noise | حذف نویز و استودیویی کردن صدا</title>
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700;900&display=swap" rel="stylesheet">
+<script>let t;try{t=localStorage.theme}catch{}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')</script>
 <style>
-:root{--blue:#0000ff;--ink:#0a1240;--mute:#56608a;--sky:#a9c1ff;--paper:#f7f9ff}
+@font-face{font-family:Doran;src:url(doran.ttf);font-weight:700;font-display:swap}
+:root{--bg:#f4f4f5;--card:#fff;--ink:#171719;--mute:#6b6b73;--soft:#ebebee;--btn:#171719;--on:#fff;--blue:#1f4fe0;--wave:#c9c9d1;color-scheme:light}
+:root[data-theme=dark]{--bg:#0e0e11;--card:#18181d;--ink:#f3f3f5;--mute:#a1a1ab;--soft:#25252c;--btn:#f3f3f5;--on:#121214;--blue:#6f93ff;--wave:#44444f;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
-body{font-family:Vazirmatn,Tahoma,sans-serif;color:var(--ink);background:linear-gradient(#a9c1ff,#e4ecff 360px,var(--paper) 640px) no-repeat var(--paper);min-height:100vh;line-height:1.8}
-header,main,footer{width:min(720px,100% - 32px);margin:auto}
-header{padding:20px 0;display:flex;justify-content:space-between;align-items:center}
-header img{width:120px;border-radius:14px}
-h1{font-size:clamp(1.8rem,7vw,3rem);font-weight:900;line-height:1.4;text-align:center;margin:28px 0 8px}
-.sub{text-align:center;color:var(--mute);margin-bottom:28px}
-.card{background:#fff;border-radius:28px;padding:clamp(16px,4vw,28px);box-shadow:0 24px 60px #1b2a8a26;margin-bottom:20px}
-#drop{display:block;border:2px dashed #8ea6ff;border-radius:20px;padding:40px 16px;text-align:center;cursor:pointer}
-#drop.on,#drop:hover,#drop:focus-within{border-color:var(--blue);background:#eef2ff}
-#file{position:absolute;opacity:0;width:1px;height:1px}
-#drop b{display:block;font-size:1.25rem}
-h2{font-size:1rem;margin:20px 0 8px}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#e9eeff;border-radius:99px;padding:4px}
-button,.dl{font:inherit;border:0;border-radius:99px;padding:10px 16px;cursor:pointer;background:transparent;color:var(--ink)}
-button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.seg button.sel{background:var(--blue);color:#fff}
-input[type=range]{width:100%;accent-color:var(--blue)}
-.main{width:100%;background:var(--blue);color:#fff;font-weight:700;font-size:1.1rem;margin-top:16px;padding:14px}
+html{scroll-behavior:smooth}
+body{font-family:Doran,Tahoma,sans-serif;font-weight:700;background:var(--bg);color:var(--ink);line-height:1.8;overflow-x:hidden}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px clamp(16px,5vw,72px)}
+.brand{display:flex;align-items:center;gap:10px;direction:ltr}.brand img{width:40px}
+nav{display:flex;gap:28px;font-size:.9rem}nav a{color:var(--ink);text-decoration:none}
+.round{width:42px;height:42px;padding:0;display:grid;place-items:center;background:var(--card);box-shadow:0 4px 14px #0001}
+[data-theme=dark] .moon,:root:not([data-theme=dark]) .sun{display:none}
+button,.pill{font:inherit;border:0;border-radius:99px;padding:10px 20px;cursor:pointer;background:transparent;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 button:disabled{opacity:.4;cursor:default}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.duo{fill:currentColor;fill-opacity:.18}.knob{fill:var(--card)}
+.hero{min-height:calc(100svh - 80px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:16px 16px 40px}
+h1{font-size:clamp(2rem,6.5vw,4.4rem);line-height:1.45;max-width:14em;text-wrap:balance}
+.fan{display:flex;direction:ltr;justify-content:center;margin:44px 0 34px;width:100%}
+.art{position:relative;width:clamp(74px,14vw,170px);aspect-ratio:1;border-radius:clamp(12px,2vw,22px);margin-inline:clamp(-12px,-1.2vw,-8px);display:grid;place-items:center;color:#fff;background:var(--c);transform:translateY(var(--y)) rotate(var(--r));box-shadow:0 18px 34px #0003;transition:translate .25s}
+.art:hover{translate:0 -16px}.art .ic{width:54%;height:54%;stroke-width:1.4}
+.tagx{position:absolute;bottom:calc(100% + 8px);background:var(--c);border-radius:99px;padding:2px 14px;font-size:clamp(.65rem,1.6vw,.85rem);white-space:nowrap;direction:rtl}
+.sub{max-width:440px;color:var(--mute);margin-bottom:22px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.pill{background:var(--btn);color:var(--on)}.pill.ghost{background:var(--soft);color:var(--ink)}
+.band{padding:64px clamp(16px,5vw,72px);text-align:center}
+.band h2{font-size:clamp(1.5rem,4vw,2.4rem);margin-bottom:28px}
+.tool{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;text-align:right;max-width:1200px;margin:auto;align-items:stretch}
+.box{background:var(--card);border-radius:28px;padding:clamp(18px,3vw,32px)}
+#drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:190px;border:2px dashed var(--wave);border-radius:20px;text-align:center;cursor:pointer;padding:16px;overflow-wrap:anywhere}
+#drop.on,#drop:hover,#drop:focus-within{border-color:var(--blue)}#drop .ic{width:44px;height:44px;color:var(--blue)}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+#rec{width:100%;background:var(--soft);margin-top:12px}#rec.live{background:#d92d3a;color:#fff}
+#meter{height:6px;border-radius:9px;background:var(--blue);width:0;margin:8px auto 0}
+h3{font-size:1rem;margin:14px 0 8px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--soft);border-radius:99px;padding:4px}
+.seg button.sel{background:var(--btn);color:var(--on)}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.main{width:100%;background:var(--btn);color:var(--on);font-size:1.1rem;padding:14px;margin-top:18px}
 canvas{width:100%;height:96px;direction:ltr;cursor:pointer;margin:12px 0}
-.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}
-.row .alt{background:#e9eeff;font-weight:700}
-.note{color:var(--mute);font-size:.88rem}
-.err{color:#b00020}
-footer{text-align:center;padding:16px 0 32px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}.alt{background:var(--soft)}
+.note{color:var(--mute);font-size:.85rem}.err{color:#e5484d}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;max-width:1200px;margin:auto}
+.tile{background:var(--card);border-radius:24px;padding:28px}
+.tile i{display:grid;place-items:center;width:68px;height:68px;border-radius:20px;background:var(--c);color:#fff;margin:0 auto 14px}
+.tile i .ic{width:36px;height:36px}.tile .knob{fill:var(--c)}.tile p{color:var(--mute);font-size:.9rem}
+footer{text-align:center;padding:24px 16px}
 .full{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:36px;color:#fff;text-align:center;padding:20px}
-#intro{background:var(--blue);transition:opacity .6s;cursor:pointer}
-#intro p{font-size:clamp(1.8rem,8vw,3rem);font-weight:700;animation:rise 1.4s both}
+#intro{background:#00f;transition:opacity .6s;cursor:pointer}
+#intro p{font-size:clamp(1.8rem,8vw,3rem);animation:rise 1.4s both}
 #intro img{width:180px;animation:rise 1.4s .5s both}
 @keyframes rise{from{opacity:0;transform:translateY(18px);filter:blur(8px)}}
+@media(max-width:760px){nav{display:none}.tagx.t2{display:none}}
 
 /* From Uiverse.io by Shoh2008 - https://uiverse.io/Shoh2008/ugly-elephant-80
    MIT License, Copyright (c) Shoh2008 (c0der) */
@@ -59,81 +80,44 @@ footer{text-align:center;padding:16px 0 32px}
 .gl-l{display:inline-block;opacity:.4;animation:gl-letter 2.4s infinite;z-index:1;border-radius:50ch}
 @keyframes gl-letter{0%,100%{opacity:.4;transform:translateY(0)}20%{opacity:1;text-shadow:#f8fcff 0 0 5px}40%{opacity:.7;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){#intro p,#intro img{animation:none}}
-
-/* ظاهر جدید */
-:root{--navy:#0b1238;--deep:#1e357f}
-body{background:#d5def3;padding:clamp(0px,2vw,24px)}
-.page{width:min(1080px,100%);margin:auto;border-radius:clamp(0px,3vw,28px);overflow:hidden;position:relative;background:linear-gradient(115deg,transparent 8%,#fff3 8% 16%,transparent 16% 80%,#fff3 80% 90%,transparent 90%) top/100% 420px no-repeat,linear-gradient(#8fabff,#c9d8ff 260px,#fbfcff 640px);box-shadow:0 30px 80px #25398a2b;padding:0 16px}
-header,main,footer{width:min(920px,100%)}
-header{gap:12px}header img{width:96px}
-nav{display:flex;gap:26px;font-size:.9rem}nav a{color:var(--navy);text-decoration:none}
-.pill,.ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:99px;padding:8px 20px;text-decoration:none;font-weight:700;font-size:.92rem}
-.pill{background:var(--navy);color:#fff;box-shadow:0 6px 16px #0b123855}
-.ghost{background:#fff;color:var(--navy);border:1px solid #c5d0f0}
-.hero{position:relative;text-align:center;padding:30px 0 20px}
-h1{color:var(--navy);margin-top:0}h1 span{display:flex;justify-content:center;align-items:center;gap:12px;color:var(--deep)}
-h1 svg{width:.9em;height:.9em}
-.sub{max-width:460px;margin:0 auto 20px}
-.cta{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
-.float{position:absolute;background:#fff;border-radius:10px;padding:10px 14px;text-align:right;box-shadow:0 12px 30px #1b2a8a2e;font-size:.75rem;color:var(--mute);line-height:1.6;animation:bob 6s ease-in-out infinite}
-.float b{display:block;font-size:1.3rem;color:var(--deep)}
-.f1{right:0;top:70px;transform:rotate(10deg)}.f2{left:0;top:130px;transform:rotate(-9deg);animation-delay:-3s}
-@keyframes bob{50%{translate:0 -10px}}
-.formats{text-align:center;margin:18px 0 24px;color:var(--mute);font-size:.85rem}
-.formats div{display:flex;justify-content:center;gap:clamp(16px,5vw,48px);direction:ltr;font-weight:900;font-size:1.1rem;color:var(--deep)}
-.card{width:min(680px,100%);margin-inline:auto;scroll-margin-top:16px}
-.main{background:var(--navy);display:flex;justify-content:center;align-items:center;gap:10px}
-.seg button.sel{background:var(--navy)}
-#play::before{content:"";width:22px;height:22px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M4 10v4M9 5v14M14 8v8M19 10v4'/%3E%3C/svg%3E") center/contain no-repeat}
-.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.features{text-align:center;padding:40px 0 16px;scroll-margin-top:16px}
-.tag{display:inline-block;background:#dbe6ff;border-radius:99px;padding:2px 14px;font-size:.78rem;color:var(--deep)}
-.features h3{font-size:clamp(1.5rem,5vw,2.1rem);font-weight:700;line-height:1.5;margin:10px 0 24px;color:var(--navy)}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;text-align:right}
-.tile{background:#fff;border-radius:14px;padding:6px 6px 16px;box-shadow:0 12px 34px #1b2a8a1c}
-.tile svg{display:block;width:100%;border-radius:10px;background:linear-gradient(#a9c1ff,#f0f4ff);fill:none;stroke:var(--deep);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
-.tile h4,.tile p{padding:0 10px}.tile h4{margin-top:10px}.tile p{font-size:.85rem;color:var(--mute)}
-@media(max-width:700px){nav{display:none}.float{display:none}}
-@media(prefers-reduced-motion:reduce){.float{animation:none}}
 </style>
 </head>
 <body>
 <div class="full" id="intro"><p>به نام پروردگار</p><img src="logo.png" alt="Matix"><div class="mx-bars"></div></div>
 <div class="full" id="busy" role="status" hidden><div class="gl-wrap" id="gl"><div class="gl-circle"></div></div><div id="status"></div><button id="cancel" style="color:#fff;border:1px solid #fff6">لغو</button></div>
-
-<div class="page">
-<header><img src="logo.png" alt="Matix noise"><nav><a href="#tool">پاک‌سازی صدا</a><a href="#features">امکانات</a></nav><a class="pill" href="#tool"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>شروع کن</a></header>
+<header><div class="brand"><img src="icon.png" alt=""><span>Matix noise</span></div><nav><a href="#tool">پاک‌سازی صدا</a><a href="#features">امکانات</a></nav><button class="round" id="theme" aria-label="تغییر حالت شب و روز"><svg class="ic moon" viewBox="0 0 24 24" aria-hidden="true"><path class="duo" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><svg class="ic sun" viewBox="0 0 24 24" aria-hidden="true"><circle class="duo" cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg></button></header>
 <main>
-<div class="hero">
-<div class="float f1"><b dir="ltr">48 kHz</b>کیفیت خروجی</div>
-<div class="float f2"><b>روی دستگاه تو</b>فایلت آپلود نمی‌شود</div>
-<h1>صدایت را بده،<span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M7.5 6v12M12 3v18M16.5 7v10M21 10v4"/></svg>استودیویی بگیر</span></h1>
-<p class="sub">نویز فایل صوتی‌ات را پاک کن و صدایی تمیز و شفاف تحویل بگیر، رایگان و داخل همین صفحه.</p>
-<div class="cta"><a class="pill" href="#tool"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>انتخاب فایل</a><a class="ghost" href="#features">امکانات</a></div>
-</div>
-<div class="formats">فرمت‌های رایج را می‌خواند<div><b>MP3</b><b>WAV</b><b>M4A</b><b>OGG</b><b>FLAC</b></div></div>
-<section class="card" id="tool">
-<label id="drop"><input type="file" id="file" accept="audio/*,video/*,.amr,.wma,.aiff,.ape,.ac3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><b id="name">فایل صدا را انتخاب کن</b><span class="note">یا بکش و اینجا رها کن</span></label>
-<h2>نوع صدا</h2>
+<section class="hero">
+<h1>جایی برای شنیدن صدای تو، بدون نویز</h1>
+<div class="fan"><div class="art" style="--c:#d9362b;--r:-12deg;--y:22px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" class="duo"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><div class="art" style="--c:#2453d6;--r:-7deg;--y:4px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M7.5 6v12M12 3v18M16.5 7v10M21 10v4"/></svg><span class="tagx" style="--c:#1f4fe0">ضبط مستقیم</span></div><div class="art" style="--c:#eaa70c;--r:-2deg;--y:-2px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle class="duo" cx="7" cy="18" r="3"/><circle class="duo" cx="17" cy="16" r="3"/><path d="M10 18V6l10-2v12"/></svg></div><div class="art" style="--c:#e2677f;--r:2deg;--y:0px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="duo" d="M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M19 3v4M17 5h4"/></svg></div><div class="art" style="--c:#a63f1c;--r:7deg;--y:6px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18M12 3v18M19 3v18"/><g class="knob"><circle cx="5" cy="15" r="2.5"/><circle cx="12" cy="8" r="2.5"/><circle cx="19" cy="13" r="2.5"/></g></svg><span class="tagx t2" style="--c:#7a4bd1">صدای استودیویی</span></div><div class="art" style="--c:#2f8a5b;--r:12deg;--y:24px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="duo" d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span class="tagx" style="--c:#4d9273">بدون آپلود</span></div></div>
+<p class="sub">فایل بده یا همین‌جا ضبط کن؛ تمیز و استودیویی تحویل بگیر.</p>
+<div class="cta"><a class="pill" href="#tool"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="duo" d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3z"/><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/></svg>شروع کن</a><a class="pill ghost" href="#features">امکانات</a></div>
+</section>
+<section class="band" id="tool"><h2>صدایت را تمیز کن</h2><div class="tool">
+<div class="box"><label id="drop"><input type="file" id="file" accept="audio/*,video/*,.amr,.wma,.aiff,.ape,.ac3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="duo" d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3z"/><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/></svg><b id="name">فایل صدا را انتخاب کن</b><span class="note">یا بکش و اینجا رها کن</span></label>
+<button id="rec"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" class="duo"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="rt">ضبط صدا</span></button><div id="meter"></div></div>
+<div class="box"><h3>نوع صدا</h3>
 <div class="seg" id="mode"><button class="sel" data-v="auto">خودکار</button><button data-v="speech">گفتار</button><button data-v="music">موزیک</button></div>
-<h2>شدت حذف نویز: <span id="sv"></span></h2>
+<h3>شدت حذف نویز: <span id="sv"></span></h3>
 <input type="range" id="str" min="10" max="100" value="80" aria-label="شدت حذف نویز">
 <button class="main" id="go" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M7.5 6v12M12 3v18M16.5 7v10M21 10v4"/></svg>تمیز و استودیویی کن</button>
-<p class="err" id="err" role="alert"></p>
-</section>
-<section class="card" id="result" hidden>
-<p id="info" class="note"></p>
+<p class="err" id="err" role="alert"></p></div>
+<div class="box" id="result" hidden style="grid-column:1/-1"><p id="info" class="note"></p>
 <div class="seg" id="ab"><button data-v="orig">قبل</button><button class="sel" data-v="out">بعد</button><button data-v="noise">نویز حذف‌شده</button></div>
 <canvas id="wave"></canvas>
 <button class="main" id="play">پخش</button>
-<h2>دانلود</h2>
-<div class="row"><button class="alt" id="wav"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg> WAV (بهترین کیفیت)</button><button class="alt" id="mp3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg> MP3 (کم‌حجم)</button></div>
-<p class="note">اگر در «نویز حذف‌شده» صدای ساز یا خواننده می‌شنوی، شدت را کم کن و دوباره بساز.</p>
-</section>
-<section class="features" id="features"><span class="tag">امکانات</span><h3>صدای تمیز،<br>بدون نرم‌افزار سنگین</h3><div class="tiles"><article class="tile"><svg viewBox="0 0 240 130" aria-hidden="true"><path d="M20 65l8-20 7 38 9-30 8 22 8-34 9 42 8-18"/><path d="M95 65h30m-9-9l9 9-9 9"/><path d="M145 65c12-40 20-40 32 0s22 40 40 0"/></svg><h4>حذف نویز</h4><p>هیس، وزوز و صدای فن را کم می‌کند.</p></article><article class="tile"><svg viewBox="0 0 240 130" aria-hidden="true"><path d="M70 25v80M120 25v80M170 25v80"/><g fill="#fff"><circle cx="70" cy="80" r="11"/><circle cx="120" cy="48" r="11"/><circle cx="170" cy="68" r="11"/></g></svg><h4>صدای استودیویی</h4><p>اکولایزر، کمپرسور و تنظیم بلندی صدا.</p></article><article class="tile"><svg viewBox="0 0 240 130" aria-hidden="true"><path d="M95 95V38l60-12v57"/><g fill="#fff"><ellipse cx="80" cy="95" rx="15" ry="11"/><ellipse cx="140" cy="83" rx="15" ry="11"/></g><path d="M190 45v40M208 57v16M42 57v16"/></svg><h4>حالت موزیک</h4><p>با ملایمت کار می‌کند تا آهنگ سالم بماند.</p></article></div></section>
+<h3>دانلود</h3>
+<div class="row"><button class="alt" id="wav"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="duo" d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3z"/><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/></svg> WAV (بهترین کیفیت)</button><button class="alt" id="mp3"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="duo" d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3z"/><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/></svg> MP3 (کم‌حجم)</button></div>
+<p class="note">اگر در «نویز حذف‌شده» صدای ساز یا خواننده می‌شنوی، شدت را کم کن و دوباره بساز.</p></div>
+</div></section>
+<section class="band" id="features"><h2>امکانات</h2><div class="tiles">
+<article class="tile" style="--c:#2453d6"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="duo" d="M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M19 3v4M17 5h4"/></svg></i><h3>حذف نویز</h3><p>هیس، وزوز و صدای فن را کم می‌کند.</p></article>
+<article class="tile" style="--c:#a63f1c"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18M12 3v18M19 3v18"/><g class="knob"><circle cx="5" cy="15" r="2.5"/><circle cx="12" cy="8" r="2.5"/><circle cx="19" cy="13" r="2.5"/></g></svg></i><h3>صدای استودیویی</h3><p>اکولایزر، کمپرسور و تنظیم بلندی.</p></article>
+<article class="tile" style="--c:#b97f00"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle class="duo" cx="7" cy="18" r="3"/><circle class="duo" cx="17" cy="16" r="3"/><path d="M10 18V6l10-2v12"/></svg></i><h3>حالت موزیک</h3><p>با ملایمت کار می‌کند تا آهنگ سالم بماند.</p></article>
+<article class="tile" style="--c:#2f8a5b"><i><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="duo" d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></i><h3>روی دستگاه تو</h3><p>صدایت جایی آپلود نمی‌شود.</p></article>
+</div></section>
 </main>
 <footer class="note">بار اول موتور هوش مصنوعی (حدود ۳۴ مگابایت) دانلود می‌شود.</footer>
-</div>
 <script src="app.js"></script>
 </body>
 </html>

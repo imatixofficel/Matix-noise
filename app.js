@@ -172,7 +172,7 @@ seg('#ab',v=>{const p=playing;stop();view=v;draw();if(p)play()});
 function draw(){
   const c=$('#wave'),w=c.width=c.clientWidth*2,h=c.height=192,g=c.getContext('2d'),d=res[view][0],step=Math.floor(d.length/(w/6))||1;
   for(let x=0,i=0;x<w;x+=6,i+=step){let m=0;for(let j=i;j<i+step&&j<d.length;j+=8)m=Math.max(m,Math.abs(d[j]));
-    g.fillStyle=x/w<now()/dur()?'#1e357f':'#a9c1ff';const y=Math.max(4,m*h);g.fillRect(x,(h-y)/2,4,y)}
+    g.fillStyle=getComputedStyle(document.documentElement).getPropertyValue(x/w<now()/dur()?'--blue':'--wave');const y=Math.max(4,m*h);g.fillRect(x,(h-y)/2,4,y)}
 }
 $('#wave').onclick=e=>{const p=playing,r=e.target.getBoundingClientRect();stop();pos=(e.clientX-r.left)/r.width*dur();draw();if(p)play()};
 
@@ -196,4 +196,35 @@ $('#mp3').onclick=async e=>{
     parts.push(new Uint8Array(enc.flush()));save(parts,'mpeg');
   }catch{$('#err').textContent='ساخت MP3 نشد؛ WAV را دانلود کن.'}
   btn.disabled=false;
+};
+
+/* حالت شب و روز */
+$('#theme').onclick=()=>{const r=document.documentElement,t=r.dataset.theme=='dark'?'light':'dark';r.dataset.theme=t;try{localStorage.theme=t}catch{}if(res)draw()};
+
+/* ضبط مستقیم؛ فیلترهای خود مرورگر خاموش است تا پردازش دست ما باشد */
+let recorder,asking=false;
+$('#rec').onclick=async()=>{
+  if(recorder){recorder.stop();return}
+  if(asking)return;asking=true;$('#err').textContent='';
+  let stream;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    stop();ac=ac||new AudioContext();await ac.resume();
+    const src=ac.createMediaStreamSource(stream),an=ac.createAnalyser(),buf=new Float32Array(an.fftSize),parts=[],t0=Date.now();src.connect(an);
+    recorder=new MediaRecorder(stream);
+    recorder.ondataavailable=e=>parts.push(e.data);
+    const timer=setInterval(()=>{
+      an.getFloatTimeDomainData(buf);$('#meter').style.width=Math.min(100,Math.max(...buf)*140)+'%';
+      const s=(Date.now()-t0)/1000|0;$('#rt').textContent='توقف ضبط '+fa(s/60|0)+':'+fa(s%60).padStart(2,'۰');
+      if(s>=1190)recorder?.stop();
+    },100);
+    recorder.onstop=()=>{
+      clearInterval(timer);stream.getTracks().forEach(t=>t.stop());src.disconnect();
+      const type=recorder.mimeType;recorder=null;
+      pick(new File(parts,'recording.'+(type.includes('mp4')?'m4a':'webm'),{type}));
+      $('#name').textContent='صدای ضبط‌شده آماده است';$('#rt').textContent='ضبط دوباره';$('#rec').classList.remove('live');$('#meter').style.width=0;
+    };
+    recorder.start();$('#rec').classList.add('live');
+  }catch{stream?.getTracks().forEach(t=>t.stop());recorder=null;$('#err').textContent='دسترسی به میکروفون ممکن نشد. اجازه‌ی آن را در مرورگر بده.'}
+  asking=false;
 };
